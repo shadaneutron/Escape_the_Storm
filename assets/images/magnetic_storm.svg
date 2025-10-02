@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Magnetic Storm Cloud -->
+  <path d="M10,35 Q15,20 30,25 Q40,15 50,25 Q60,20 55,35 Q60,50 45,45 Q35,55 25,45 Q10,50 10,35" fill="#9900ff" opacity="0.7">
+    <animate attributeName="d" values="M10,35 Q15,20 30,25 Q40,15 50,25 Q60,20 55,35 Q60,50 45,45 Q35,55 25,45 Q10,50 10,35;M12,33 Q17,18 32,23 Q42,13 52,23 Q62,18 57,33 Q62,48 47,43 Q37,53 27,43 Q12,48 12,33;M10,35 Q15,20 30,25 Q40,15 50,25 Q60,20 55,35 Q60,50 45,45 Q35,55 25,45 Q10,50 10,35" dur="5s" repeatCount="indefinite" />
+  </path>
+  
+  <!-- Magnetic Field Lines -->
+  <g stroke="#cc99ff" stroke-width="1.5" fill="none">
+    <path d="M20,15 Q32,25 20,35 Q32,45 20,55">
+      <animate attributeName="d" values="M20,15 Q32,25 20,35 Q32,45 20,55;M20,15 Q28,25 20,35 Q28,45 20,55;M20,15 Q32,25 20,35 Q32,45 20,55" dur="3s" repeatCount="indefinite" />
+    </path>
+    <path d="M30,15 Q42,25 30,35 Q42,45 30,55">
+      <animate attributeName="d" values="M30,15 Q42,25 30,35 Q42,45 30,55;M30,15 Q38,25 30,35 Q38,45 30,55;M30,15 Q42,25 30,35 Q42,45 30,55" dur="3s" repeatCount="indefinite" />
+    </path>
+    <path d="M40,15 Q52,25 40,35 Q52,45 40,55">
+      <animate attributeName="d" values="M40,15 Q52,25 40,35 Q52,45 40,55;M40,15 Q48,25 40,35 Q48,45 40,55;M40,15 Q52,25 40,35 Q52,45 40,55" dur="3s" repeatCount="indefinite" />
+    </path>
+  </g>
+  
+  <!-- Electric Sparks -->
+  <g stroke="#ffffff" stroke-width="1" stroke-linecap="round">
+    <path d="M25,25 L30,30 L25,35">
+      <animate attributeName="opacity" values="0;1;0" dur="0.5s" repeatCount="indefinite" />
+    </path>
+    <path d="M35,30 L40,25 L45,30">
+      <animate attributeName="opacity" values="0;1;0" dur="0.7s" repeatCount="indefinite" />
+    </path>
+    <path d="M30,40 L35,45 L40,40">
+      <animate attributeName="opacity" values="0;1;0" dur="0.6s" repeatCount="indefinite" />
+    </path>
+  </g>
+</svg>

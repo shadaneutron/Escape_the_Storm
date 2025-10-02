@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Escape the Storm - Space Weather Maze Game</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #000033;
+            color: white;
+            font-family: Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+        }
+        
+        #game-container {
+            width: 800px;
+            height: 600px;
+            position: relative;
+            border: 2px solid #4488ff;
+            box-shadow: 0 0 20px #4488ff;
+            overflow: hidden;
+        }
+        
+        .game-screen {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-image: url('assets/images/space_background.svg');
+            background-size: cover;
+            transition: opacity 0.3s ease-in-out;
+        }
+        
+        h1 {
+            font-size: 48px;
+            color: #ffffff;
+            text-shadow: 0 0 10px #00ccff, 0 0 20px #00ccff;
+            margin-bottom: 40px;
+        }
+        
+        .button {
+            background-image: url('assets/images/button.svg');
+            background-size: contain;
+            background-repeat: no-repeat;
+            width: 200px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 10px 0;
+            text-shadow: 0 0 5px #ffffff;
+        }
+        
+        .button:hover {
+            transform: scale(1.05);
+        }
+        
+        .astronaut {
+            position: absolute;
+            width: 50px;
+            height: 50px;
+            background-image: url('assets/images/astronaut.svg');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .spaceship {
+            position: absolute;
+            width: 80px;
+            height: 80px;
+            background-image: url('assets/images/spaceship.svg');
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .wall {
+            position: absolute;
+            background-image: url('assets/images/wall.svg');
+            background-size: contain;
+            background-repeat: repeat;
+        }
+        
+        .hazard {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            background-size: contain;
+            background-repeat: no-repeat;
+        }
+        
+        .solar-flare {
+            background-image: url('assets/images/solar_flare.svg');
+        }
+        
+        .radiation-wave {
+            background-image: url('assets/images/radiation_wave.svg');
+        }
+        
+        .magnetic-storm {
+            background-image: url('assets/images/magnetic_storm.svg');
+        }
+        
+        .lives {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+        }
+        
+        .life {
+            width: 30px;
+            height: 30px;
+            background-image: url('assets/images/life_icon.svg');
+            background-size: contain;
+            margin-right: 5px;
+        }
+        
+        .timer {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            font-size: 24px;
+            color: white;
+        }
+        
+        .level-indicator {
+            position: absolute;
+            top: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 24px;
+            color: white;
+        }
+        
+        .fact-panel {
+            background-color: rgba(0, 0, 0, 0.8);
+            border: 2px solid #4488ff;
+            border-radius: 10px;
+            padding: 20px;
+            max-width: 80%;
+            text-align: center;
+        }
+        
+        /* Level selection screen styles */
+        .level-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            grid-gap: 20px;
+            max-width: 80%;
+            margin-top: 20px;
+        }
+        
+        .level-button {
+            width: 80px;
+            height: 80px;
+            background-color: rgba(0, 0, 0, 0.5);
+            border: 2px solid #4488ff;
+            border-radius: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 24px;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .level-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 10px #00ccff;
+        }
+        
+        .level-button.locked {
+            background-color: rgba(50, 50, 50, 0.5);
+            border-color: #666;
+            color: #888;
+            cursor: not-allowed;
+        }
+        
+        .level-button.completed {
+            background-color: rgba(0, 100, 0, 0.5);
+            border-color: #00ff00;
+        }
+        
+        /* Power-up styles */
+        .power-up {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background-size: contain;
+            background-repeat: no-repeat;
+            animation: pulse 1.5s infinite;
+            z-index: 5;
+        }
+        
+        .speed-boost {
+            background-color: #ffcc00;
+            box-shadow: 0 0 10px #ffcc00;
+        }
+        
+        .shield {
+            background-color: #00ccff;
+            box-shadow: 0 0 10px #00ccff;
+        }
+        
+        .time-bonus {
+            background-color: #00ff00;
+            box-shadow: 0 0 10px #00ff00;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        /* Active power-up indicator */
+        .active-power-ups {
+            position: absolute;
+            top: 50px;
+            left: 10px;
+            display: flex;
+        }
+        
+        .power-up-indicator {
+            width: 25px;
+            height: 25px;
+            border-radius: 50%;
+            margin-right: 5px;
+            position: relative;
+        }
+        
+        .power-up-timer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            clip: rect(0px, 25px, 25px, 12.5px);
+            background-color: rgba(255, 255, 255, 0.3);
+            transform-origin: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-container">
+        <div class="game-screen" id="menu-screen">
+            <h1>ESCAPE THE STORM</h1>
+            <div class="button" id="start-button">START GAME</div>
+            <div class="button" id="level-select-button">SELECT LEVEL</div>
+        </div>
+        
+        <div class="game-screen" id="level-select-screen" style="display: none;">
+            <h2>SELECT LEVEL</h2>
+            <div class="level-grid">
+                <!-- Level buttons will be added dynamically -->
+            </div>
+            <div class="button" id="back-to-menu-button" style="margin-top: 30px;">BACK</div>
+        </div>
+        
+        <div class="game-screen" id="game-screen" style="display: none;">
+            <div class="lives">
+                <div class="life"></div>
+                <div class="life"></div>
+                <div class="life"></div>
+            </div>
+            <div class="timer">60</div>
+            <div class="level-indicator">LEVEL 1</div>
+            <div class="active-power-ups"></div>
+            
+            <!-- Game elements will be added dynamically -->
+        </div>
+        
+        <div class="game-screen" id="level-complete-screen" style="display: none;">
+            <h1>LEVEL COMPLETE!</h1>
+            <div class="fact-panel">
+                <p id="level-fact">Solar flares can cause beautiful auroras on Earth.</p>
+            </div>
+            <div class="button" id="next-level-button">NEXT LEVEL</div>
+            <div class="button" id="level-menu-button">LEVEL SELECT</div>
+        </div>
+        
+        <div class="game-screen" id="game-over-screen" style="display: none;">
+            <h1>GAME OVER</h1>
+            <div class="fact-panel">
+                <p>Don't worry! Space weather is challenging to navigate.</p>
+            </div>
+            <div class="button" id="retry-button">RETRY</div>
+            <div class="button" id="game-over-menu-button">MENU</div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Get screen elements
+            const menuScreen = document.getElementById('menu-screen');
+            const levelSelectScreen = document.getElementById('level-select-screen');
+            const gameScreen = document.getElementById('game-screen');
+            const levelCompleteScreen = document.getElementById('level-complete-screen');
+            const gameOverScreen = document.getElementById('game-over-screen');
+            
+            // Get buttons
+            const startButton = document.getElementById('start-button');
+            const levelSelectButton = document.getElementById('level-select-button');
+            const backToMenuButton = document.getElementById('back-to-menu-button');
+            const nextLevelButton = document.getElementById('next-level-button');
+            const levelMenuButton = document.getElementById('level-menu-button');
+            const retryButton = document.getElementById('retry-button');
+            const gameOverMenuButton = document.getElementById('game-over-menu-button');
+            
+            // Game variables
+            let astronaut;
+            let spaceship;
+            let walls = [];
+            let hazards = [];
+            let powerUps = [];
+            let playerX = 100;
+            let playerY = 100;
+            let playerSpeed = 10;
+            let basePlayerSpeed = 10;
+            let gameActive = false;
+            let timer = 60;
+            let timerElement;
+            let timerInterval;
+            let lives = 3;
+            let maxLives = 3;
+            let livesElements = [];
+            let currentLevel = 1;
+            let maxUnlockedLevel = 1;
+            let activePowerUps = {};
+            let levelGrid;
+            let hasShield = false;
+            
+            // Level configurations
+            const levelConfigs = [
+                // Level 1 - Tutorial
+                {
+                    timeLimit: 60,
+                    lives: 3,
+                    hazardCount: 1,
+                    hazardSpeed: 0,
+                    wallConfig: [
+                        {x: 200, y: 150, width: 400, height: 30},
+                        {x: 200, y: 350, width: 400, height: 30}
+                    ],
+                    spaceshipPosition: {x: 700, y: 500},
+                    powerUps: [
+                        {type: 'speed-boost', x: 400, y: 250}
+                    ],
+                    fact: "Solar flares can cause beautiful auroras on Earth."
+                },
+                // Level 2
+                {
+                    timeLimit: 55,
+                    lives: 3,
+                    hazardCount: 2,
+                    hazardSpeed: 1,
+                    wallConfig: [
+                        {x: 150, y: 100, width: 500, height: 30},
+                        {x: 150, y: 400, width: 500, height: 30},
+                        {x: 150, y: 100, width: 30, height: 330}
+                    ],
+                    spaceshipPosition: {x: 700, y: 500},
+                    powerUps: [
+                        {type: 'shield', x: 300, y: 250}
+                    ],
+                    fact: "The Sun's corona is hotter than its surface, reaching temperatures of over 1 million degrees Celsius."
+                },
+                // Level 3
+                {
+                    timeLimit: 50,
+                    lives: 3,
+                    hazardCount: 3,
+                    hazardSpeed: 2,
+                    wallConfig: [
+                        {x: 100, y: 100, width: 30, height: 400},
+                        {x: 300, y: 100, width: 30, height: 200},
+                        {x: 500, y: 300, width: 30, height: 200},
+                        {x: 300, y: 100, width: 230, height: 30},
+                        {x: 300, y: 300, width: 230, height: 30}
+                    ],
+                    spaceshipPosition: {x: 700, y: 500},
+                    powerUps: [
+                        {type: 'time-bonus', x: 200, y: 250},
+                        {type: 'speed-boost', x: 400, y: 400}
+                    ],
+                    fact: "Solar wind travels at speeds of 300-800 km/s and takes about 3-4 days to reach Earth."
+                },
+                // Level 4
+                {
+                    timeLimit: 45,
+                    lives: 3,
+                    hazardCount: 4,
+                    hazardSpeed: 2,
+                    wallConfig: [
+                        {x: 100, y: 100, width: 600, height: 30},
+                        {x: 100, y: 100, width: 30, height: 400},
+                        {x: 100, y: 500, width: 600, height: 30},
+                        {x: 700, y: 100, width: 30, height: 330},
+                        {x: 200, y: 200, width: 400, height: 30},
+                        {x: 200, y: 400, width: 400, height: 30},
+                        {x: 400, y: 230, width: 30, height: 170}
+                    ],
+                    spaceshipPosition: {x: 650, y: 450},
+                    powerUps: [
+                        {type: 'shield', x: 150, y: 450},
+                        {type: 'time-bonus', x: 600, y: 150}
+                    ],
+                    fact: "Coronal Mass Ejections (CMEs) can eject billions of tons of solar material into space."
+                },
+                // Level 5
+                {
+                    timeLimit: 40,
+                    lives: 2,
+                    hazardCount: 5,
+                    hazardSpeed: 3,
+                    wallConfig: [
+                        {x: 100, y: 100, width: 30, height: 400},
+                        {x: 100, y: 100, width: 600, height: 30},
+                        {x: 700, y: 100, width: 30, height: 400},
+                        {x: 100, y: 500, width: 630, height: 30},
+                        {x: 200, y: 200, width: 30, height: 200},
+                        {x: 300, y: 200, width: 30, height: 200},
+                        {x: 400, y: 200, width: 30, height: 200},
+                        {x: 500, y: 200, width: 30, height: 200},
+                        {x: 600, y: 200, width: 30, height: 200}
+                    ],
+                    spaceshipPosition: {x: 650, y: 450},
+                    powerUps: [
+                        {type: 'speed-boost', x: 250, y: 150},
+                        {type: 'shield', x: 450, y: 150},
+                        {type: 'time-bonus', x: 650, y: 150}
+                    ],
+                    fact: "The Sun's magnetic field reverses polarity approximately every 11 years."
+                },
+                // Level 6
+                {
+                    timeLimit: 40,
+                    lives: 2,
+                    hazardCount: 6,
+                    hazardSpeed: 3,
+                    wallConfig: [
+                        {x: 100, y: 100, width: 600, height: 30},
+                        {x: 100, y: 100, width: 30, height: 400},
+                        {x: 100, y: 500, width: 600, height: 30},
+                        {x: 700, y: 100, width: 30, height: 400},
+                        {x: 200, y: 200, width: 400, height: 30},
+                        {x: 200, y: 300, width: 30, height: 100},
+                        {x: 300, y: 300, width: 300, height: 30},
+                        {x: 600, y: 300, width: 30, height: 100}
+                    ],
+                    spaceshipPosition: {x: 650, y: 250},
+                    powerUps: [
+                        {type: 'speed-boost', x: 150, y: 450},
+                        {type: 'shield', x: 400, y: 250},
+                        {type: 'time-bonus', x: 650, y: 450}
+                    ],
+                    fact: "Solar flares can release energy equivalent to millions of 100-megaton hydrogen bombs."
+                },
+                // Level 7
+                {
+                    timeLimit: 35,
+                    lives: 2,
+                    hazardCount: 7,
+                    hazardSpeed: 4,
+                    wallConfig: [
+                        {x: 50, y: 50, width: 700, height: 30},
+                        {x: 50, y: 50, width: 30, height: 500},
+                        {x: 50, y: 550, width: 700, height: 30},
+                        {x: 750, y: 50, width: 30, height: 500},
+                        {x: 150, y: 150, width: 500, height: 30},
+                        {x: 150, y: 150, width: 30, height: 300},
+                        {x: 150, y: 450, width: 500, height: 30},
+                        {x: 650, y: 150, width: 30, height: 300},
+                        {x: 250, y: 250, width: 300, height: 30},
+                        {x: 250, y: 250, width: 30, height: 100},
+                        {x: 250, y: 350, width: 300, height: 30},
+                        {x: 550, y: 250, width: 30, height: 100}
+                    ],
+                    spaceshipPosition: {x: 400, y: 300},
+                    powerUps: [
+                        {type: 'speed-boost', x: 100, y: 100},
+                        {type: 'shield', x: 700, y: 100},
+                        {type: 'time-bonus', x: 100, y: 500}
+                    ],
+                    fact: "The Sun accounts for 99.86% of the mass in our solar system."
+                },
+                // Level 8
+                {
+                    timeLimit: 30,
+                    lives: 2,
+                    hazardCount: 8,
+                    hazardSpeed: 4,
+                    wallConfig: [
+                        {x: 100, y: 100, width: 600, height: 30},
+                        {x: 100, y: 100, width: 30, height: 400},
+                        {x: 100, y: 500, width: 600, height: 30},
+                        {x: 700, y: 100, width: 30, height: 400},
+                        {x: 200, y: 200, width: 400, height: 30},
+                        {x: 200, y: 200, width: 30, height: 200},
+                        {x: 200, y: 400, width: 400, height: 30},
+                        {x: 600, y: 200, width: 30, height: 200},
+                        {x: 300, y: 300, width: 200, height: 30},
+                        {x: 300, y: 300, width: 30, height: 100},
+                        {x: 500, y: 300, width: 30, height: 100}
+                    ],
+                    spaceshipPosition: {x: 400, y: 250},
+                    powerUps: [
+                        {type: 'speed-boost', x: 150, y: 150},
+                        {type: 'shield', x: 650, y: 150},
+                        {type: 'time-bonus', x: 150, y: 450},
+                        {type: 'speed-boost', x: 650, y: 450}
+                    ],
+                    fact: "The Sun is about 4.6 billion years old and is expected to remain stable for another 5 billion years."
+                },
+                // Level 9
+                {
+                    timeLimit: 25,
+                    lives: 1,
+                    hazardCount: 9,
+                    hazardSpeed: 5,
+                    wallConfig: [
+                        {x: 50, y: 50, width: 700, height: 30},
+                        {x: 50, y: 50, width: 30, height: 500},
+                        {x: 50, y: 550, width: 700, height: 30},
+                        {x: 750, y: 50, width: 30, height: 500},
+                        {x: 150, y: 150, width: 500, height: 30},
+                        {x: 150, y: 150, width: 30, height: 300},
+                        {x: 150, y: 450, width: 500, height: 30},
+                        {x: 650, y: 150, width: 30, height: 300},
+                        {x: 250, y: 250, width: 300, height: 30},
+                        {x: 250, y: 250, width: 30, height: 100},
+                        {x: 250, y: 350, width: 300, height: 30},
+                        {x: 550, y: 250, width: 30, height: 100},
+                        {x: 350, y: 250, width: 30, height: 100},
+                        {x: 450, y: 250, width: 30, height: 100}
+                    ],
+                    spaceshipPosition: {x: 400, y: 500},
+                    powerUps: [
+                        {type: 'speed-boost', x: 100, y: 100},
+                        {type: 'shield', x: 700, y: 100},
+                        {type: 'time-bonus', x: 100, y: 500},
+                        {type: 'shield', x: 700, y: 500},
+                        {type: 'speed-boost', x: 400, y: 200}
+                    ],
+                    fact: "The Sun's surface temperature is about 5,500°C, while its core reaches 15 million°C."
+                },
+                // Level 10 - Final Level
+                {
+                    timeLimit: 20,
+                    lives: 1,
+                    hazardCount: 10,
+                    hazardSpeed: 6,
+                    wallConfig: [
+                        {x: 50, y: 50, width: 700, height: 30},
+                        {x: 50, y: 50, width: 30, height: 500},
+                        {x: 50, y: 550, width: 700, height: 30},
+                        {x: 750, y: 50, width: 30, height: 500},
+                        {x: 150, y: 150, width: 500, height: 30},
+                        {x: 150, y: 150, width: 30, height: 300},
+                        {x: 150, y: 450, width: 500, height: 30},
+                        {x: 650, y: 150, width: 30, height: 300},
+                        {x: 250, y: 250, width: 300, height: 30},
+                        {x: 250, y: 250, width: 30, height: 100},
+                        {x: 250, y: 350, width: 300, height: 30},
+                        {x: 550, y: 250, width: 30, height: 100},
+                        {x: 350, y: 280, width: 100, height: 30},
+                        {x: 350, y: 280, width: 30, height: 70},
+                        {x: 450, y: 280, width: 30, height: 70}
+                    ],
+                    spaceshipPosition: {x: 400, y: 315},
+                    powerUps: [
+                        {type: 'speed-boost', x: 100, y: 100},
+                        {type: 'shield', x: 700, y: 100},
+                        {type: 'time-bonus', x: 100, y: 500},
+                        {type: 'shield', x: 700, y: 500},
+                        {type: 'speed-boost', x: 200, y: 300},
+                        {type: 'time-bonus', x: 600, y: 300}
+                    ],
+                    fact: "Congratulations! You've mastered space weather navigation. The Sun produces energy through nuclear fusion, converting 600 million tons of hydrogen into helium every second."
+                }
+            ];
+            
+            // Initialize level selection grid
+            function initLevelSelection() {
+                levelGrid = document.querySelector('.level-grid');
+                levelGrid.innerHTML = '';
+                
+                // Load progress
+                loadProgress();
+                
+                // Create level buttons
+                for (let i = 1; i <= 10; i++) {
+                    const levelButton = document.createElement('div');
+                    levelButton.className = 'level-button';
+                    if (i > maxUnlockedLevel) {
+                        levelButton.classList.add('locked');
+                    } else if (i < maxUnlockedLevel) {
+                        levelButton.classList.add('completed');
+                    }
+                    levelButton.textContent = i;
+                    
+                    levelButton.addEventListener('click', function() {
+                        if (i <= maxUnlockedLevel) {
+                            currentLevel = i;
+                            levelSelectScreen.style.display = 'none';
+                            gameScreen.style.display = 'flex';
+                            initLevel(i);
+                        }
+                    });
+                    
+                    levelGrid.appendChild(levelButton);
+                }
+            }
+            
+            // Initialize a specific level
+            function initLevel(levelNum) {
+                // Clear game screen
+                gameScreen.innerHTML = `
+                    <div class="lives"></div>
+                    <div class="timer">60</div>
+                    <div class="level-indicator">LEVEL ${levelNum}</div>
+                    <div class="active-power-ups"></div>
+                `;
+                
+                // Get level configuration
+                const config = levelConfigs[levelNum - 1];
+                
+                // Set up lives
+                const livesContainer = gameScreen.querySelector('.lives');
+                livesContainer.innerHTML = '';
+                maxLives = config.lives;
+                lives = config.lives;
+                
+                for (let i = 0; i < maxLives; i++) {
+                    const lifeElement = document.createElement('div');
+                    lifeElement.className = 'life';
+                    livesContainer.appendChild(lifeElement);
+                }
+                
+                livesElements = Array.from(document.querySelectorAll('.life'));
+                
+                // Set up timer
+                timer = config.timeLimit;
+                timerElement = gameScreen.querySelector('.timer');
+                timerElement.textContent = timer;
+                
+                // Create astronaut
+                const astronautElement = document.createElement('div');
+                astronautElement.className = 'astronaut';
+                astronautElement.style.left = '100px';
+                astronautElement.style.top = '100px';
+                gameScreen.appendChild(astronautElement);
+                
+                // Create spaceship
+                const spaceshipElement = document.createElement('div');
+                spaceshipElement.className = 'spaceship';
+                spaceshipElement.style.left = config.spaceshipPosition.x + 'px';
+                spaceshipElement.style.top = config.spaceshipPosition.y + 'px';
+                gameScreen.appendChild(spaceshipElement);
+                
+                // Create walls
+                walls = [];
+                for (const wallConfig of config.wallConfig) {
+                    const wallElement = document.createElement('div');
+                    wallElement.className = 'wall';
+                    wallElement.style.left = wallConfig.x + 'px';
+                    wallElement.style.top = wallConfig.y + 'px';
+                    wallElement.style.width = wallConfig.width + 'px';
+                    wallElement.style.height = wallConfig.height + 'px';
+                    gameScreen.appendChild(wallElement);
+                    walls.push(wallElement);
+                }
+                
+                // Create hazards
+                hazards = [];
+                const hazardTypes = ['solar-flare', 'radiation-wave', 'magnetic-storm'];
+                
+                for (let i = 0; i < config.hazardCount; i++) {
+                    const hazardElement = document.createElement('div');
+                    hazardElement.className = 'hazard ' + hazardTypes[i % hazardTypes.length];
+                    
+                    // Position hazards away from player start and spaceship
+                    let validPosition = false;
+                    let hazardX, hazardY;
+                    
+                    while (!validPosition) {
+                        hazardX = Math.floor(Math.random() * 700) + 50;
+                        hazardY = Math.floor(Math.random() * 500) + 50;
+                        
+                        // Check distance from player start
+                        const distFromStart = Math.sqrt(Math.pow(hazardX - 100, 2) + Math.pow(hazardY - 100, 2));
+                        
+                        // Check distance from spaceship
+                        const distFromShip = Math.sqrt(
+                            Math.pow(hazardX - config.spaceshipPosition.x, 2) + 
+                            Math.pow(hazardY - config.spaceshipPosition.y, 2)
+                        );
+                        
+                        if (distFromStart > 100 && distFromShip > 100) {
+                            validPosition = true;
+                        }
+                    }
+                    
+                    hazardElement.style.left = hazardX + 'px';
+                    hazardElement.style.top = hazardY + 'px';
+                    
+                    // Add movement data if hazards should move
+                    if (config.hazardSpeed > 0) {
+                        hazardElement.dataset.speedX = (Math.random() * 2 - 1) * config.hazardSpeed;
+                        hazardElement.dataset.speedY = (Math.random() * 2 - 1) * config.hazardSpeed;
+                    }
+                    
+                    gameScreen.appendChild(hazardElement);
+                    hazards.push(hazardElement);
+                }
+                
+                // Create power-ups
+                powerUps = [];
+                if (config.powerUps) {
+                    for (const powerUpConfig of config.powerUps) {
+                        const powerUpElement = document.createElement('div');
+                        powerUpElement.className = 'power-up ' + powerUpConfig.type;
+                        powerUpElement.style.left = powerUpConfig.x + 'px';
+                        powerUpElement.style.top = powerUpConfig.y + 'px';
+                        powerUpElement.dataset.type = powerUpConfig.type;
+                        gameScreen.appendChild(powerUpElement);
+                        powerUps.push(powerUpElement);
+                    }
+                }
+                
+                // Set up fact for level complete
+                document.getElementById('level-fact').textContent = config.fact;
+                
+                // Reset game state
+                astronaut = document.querySelector('.astronaut');
+                spaceship = document.querySelector('.spaceship');
+                playerX = 100;
+                playerY = 100;
+                playerSpeed = basePlayerSpeed;
+                gameActive = true;
+                hasShield = false;
+                activePowerUps = {};
+                updatePlayerPosition();
+                
+                // Clear and start timer
+                clearInterval(timerInterval);
+                timerInterval = setInterval(updateTimer, 1000);
+                
+                // Start hazard movement if needed
+                if (config.hazardSpeed > 0) {
+                    clearInterval(hazardInterval);
+                    hazardInterval = setInterval(moveHazards, 50);
+                }
+            }
+            
+            // Move hazards
+            let hazardInterval;
+            function moveHazards() {
+                if (!gameActive) return;
+                
+                for (const hazard of hazards) {
+                    if (hazard.dataset.speedX && hazard.dataset.speedY) {
+                        let hazardX = parseInt(hazard.style.left);
+                        let hazardY = parseInt(hazard.style.top);
+                        
+                        hazardX += parseFloat(hazard.dataset.speedX);
+                        hazardY += parseFloat(hazard.dataset.speedY);
+                        
+                        // Bounce off walls
+                        if (hazardX <= 50 || hazardX >= 750 - 40) {
+                            hazard.dataset.speedX = -parseFloat(hazard.dataset.speedX);
+                            hazardX += parseFloat(hazard.dataset.speedX) * 2;
+                        }
+                        
+                        if (hazardY <= 50 || hazardY >= 550 - 40) {
+                            hazard.dataset.speedY = -parseFloat(hazard.dataset.speedY);
+                            hazardY += parseFloat(hazard.dataset.speedY) * 2;
+                        }
+                        
+                        hazard.style.left = hazardX + 'px';
+                        hazard.style.top = hazardY + 'px';
+                    }
+                }
+                
+                // Check for collisions with moving hazards
+                checkCollisions();
+            }
+            
+            // Update player position
+            function updatePlayerPosition() {
+                astronaut.style.left = playerX + 'px';
+                astronaut.style.top = playerY + 'px';
+                
+                // Check collisions
+                checkCollisions();
+            }
+            
+            // Check for collisions
+            function checkCollisions() {
+                if (!gameActive) return;
+                
+                // Check spaceship collision (win condition)
+                if (checkCollision(astronaut, spaceship)) {
+                    levelComplete();
+                    return;
+                }
+                
+                // Check wall collisions
+                for (let wall of walls) {
+                    if (checkCollision(astronaut, wall)) {
+                        // Move player back
+                        playerX = parseInt(astronaut.dataset.lastX || playerX);
+                        playerY = parseInt(astronaut.dataset.lastY || playerY);
+                        astronaut.style.left = playerX + 'px';
+                        astronaut.style.top = playerY + 'px';
+                        return;
+                    }
+                }
+                
+                // Check hazard collisions
+                for (let hazard of hazards) {
+                    if (checkCollision(astronaut, hazard)) {
+                        if (!hasShield) {
+                            loseLife();
+                        } else {
+                            // Shield absorbs the hit
+                            removeActivePowerUp('shield');
+                            hasShield = false;
+                            
+                            // Visual feedback for shield hit
+                            astronaut.style.boxShadow = '0 0 20px #00ccff';
+                            setTimeout(() => {
+                                astronaut.style.boxShadow = '';
+                            }, 500);
+                        }
+                        
+                        // Move hazard to a new position
+                        const randomX = Math.floor(Math.random() * 700) + 50;
+                        const randomY = Math.floor(Math.random() * 500) + 50;
+                        hazard.style.left = randomX + 'px';
+                        hazard.style.top = randomY + 'px';
+                        return;
+                    }
+                }
+                
+                // Check power-up collisions
+                for (let i = powerUps.length - 1; i >= 0; i--) {
+                    if (checkCollision(astronaut, powerUps[i])) {
+                        const powerUpType = powerUps[i].dataset.type;
+                        activatePowerUp(powerUpType);
+                        
+                        // Remove power-up from game
+                        powerUps[i].remove();
+                        powerUps.splice(i, 1);
+                    }
+                }
+                
+                // Save last valid position
+                astronaut.dataset.lastX = playerX;
+                astronaut.dataset.lastY = playerY;
+            }
+            
+            // Activate power-up
+            function activatePowerUp(type) {
+                const powerUpContainer = document.querySelector('.active-power-ups');
+                let duration = 10; // seconds
+                
+                switch (type) {
+                    case 'speed-boost':
+                        playerSpeed = basePlayerSpeed * 1.5;
+                        addActivePowerUp('speed-boost', duration);
+                        setTimeout(() => {
+                            playerSpeed = basePlayerSpeed;
+                            removeActivePowerUp('speed-boost');
+                        }, duration * 1000);
+                        break;
+                        
+                    case 'shield':
+                        hasShield = true;
+                        addActivePowerUp('shield', duration);
+                        setTimeout(() => {
+                            hasShield = false;
+                            removeActivePowerUp('shield');
+                        }, duration * 1000);
+                        break;
+                        
+                    case 'time-bonus':
+                        timer += 15;
+                        timerElement.textContent = timer;
+                        // Flash timer
+                        timerElement.style.color = '#00ff00';
+                        setTimeout(() => {
+                            timerElement.style.color = 'white';
+                        }, 1000);
+                        break;
+                }
+            }
+            
+            // Add active power-up indicator
+            function addActivePowerUp(type, duration) {
+                const powerUpContainer = document.querySelector('.active-power-ups');
+                
+                // Create indicator if it doesn't exist
+                if (!activePowerUps[type]) {
+                    const indicator = document.createElement('div');
+                    indicator.className = 'power-up-indicator';
+                    indicator.style.backgroundColor = type === 'speed-boost' ? '#ffcc00' : '#00ccff';
+                    
+                    const timer = document.createElement('div');
+                    timer.className = 'power-up-timer';
+                    
+                    indicator.appendChild(timer);
+                    powerUpContainer.appendChild(indicator);
+                    
+                    activePowerUps[type] = {
+                        element: indicator,
+                        timer: timer,
+                        startTime: Date.now(),
+                        interval: setInterval(() => {
+                            updatePowerUpTimer(type, duration);
+                        }, 100)
+                    };
+                }
+            }
+            
+            // Update power-up timer display
+            function updatePowerUpTimer(type, duration) {
+                if (!activePowerUps[type]) return;
+                
+                const elapsed = (Date.now() - activePowerUps[type].startTime) / 1000;
+                const remaining = duration - elapsed;
+                
+                if (remaining <= 0) {
+                    removeActivePowerUp(type);
+                    return;
+                }
+                
+                const percentage = remaining / duration;
+                activePowerUps[type].timer.style.transform = `rotate(${360 * percentage}deg)`;
+            }
+            
+            // Remove active power-up indicator
+            function removeActivePowerUp(type) {
+                if (activePowerUps[type]) {
+                    clearInterval(activePowerUps[type].interval);
+                    activePowerUps[type].element.remove();
+                    delete activePowerUps[type];
+                }
+            }
+            
+            // Simple collision detection
+            function checkCollision(element1, element2) {
+                const rect1 = element1.getBoundingClientRect();
+                const rect2 = element2.getBoundingClientRect();
+                
+                return !(rect1.right < rect2.left || 
+                         rect1.left > rect2.right || 
+                         rect1.bottom < rect2.top || 
+                         rect1.top > rect2.bottom);
+            }
+            
+            // Update timer
+            function updateTimer() {
+                if (!gameActive) return;
+                
+                timer--;
+                timerElement.textContent = timer;
+                
+                if (timer <= 0) {
+                    gameOver();
+                }
+            }
+            
+            // Lose a life
+            function loseLife() {
+                lives--;
+                updateLives();
+                
+                // Visual feedback
+                astronaut.style.opacity = '0.5';
+                setTimeout(() => {
+                    astronaut.style.opacity = '1';
+                }, 500);
+                
+                if (lives <= 0) {
+                    gameOver();
+                }
+            }
+            
+            // Update lives display
+            function updateLives() {
+                for (let i = 0; i < livesElements.length; i++) {
+                    livesElements[i].style.visibility = i < lives ? 'visible' : 'hidden';
+                }
+            }
+            
+            // Game over
+            function gameOver() {
+                gameActive = false;
+                clearInterval(timerInterval);
+                clearInterval(hazardInterval);
+                
+                // Show game over screen
+                gameScreen.style.display = 'none';
+                gameOverScreen.style.display = 'flex';
+            }
+            
+            // Level complete
+            function levelComplete() {
+                gameActive = false;
+                clearInterval(timerInterval);
+                clearInterval(hazardInterval);
+                
+                // Update progress if this is the highest level completed
+                if (currentLevel >= maxUnlockedLevel) {
+                    maxUnlockedLevel = Math.min(10, currentLevel + 1);
+                    saveProgress();
+                }
+                
+                // Show level complete screen
+                gameScreen.style.display = 'none';
+                levelCompleteScreen.style.display = 'flex';
+            }
+            
+            // Save progress to localStorage
+            function saveProgress() {
+                localStorage.setItem('escapeTheStorm_maxLevel', maxUnlockedLevel);
+            }
+            
+            // Load progress from localStorage
+            function loadProgress() {
+                const savedLevel = localStorage.getItem('escapeTheStorm_maxLevel');
+                if (savedLevel) {
+                    maxUnlockedLevel = parseInt(savedLevel);
+                } else {
+                    maxUnlockedLevel = 1;
+                }
+            }
+            
+            // Handle keyboard input
+            document.addEventListener('keydown', function(event) {
+                if (!gameActive) return;
+                
+                // Save last position
+                const lastX = playerX;
+                const lastY = playerY;
+                
+                // Move player based on arrow key
+                switch(event.key) {
+                    case 'ArrowUp':
+                        playerY -= playerSpeed;
+                        break;
+                    case 'ArrowDown':
+                        playerY += playerSpeed;
+                        break;
+                    case 'ArrowLeft':
+                        playerX -= playerSpeed;
+                        break;
+                    case 'ArrowRight':
+                        playerX += playerSpeed;
+                        break;
+                }
+                
+                // Keep player within bounds
+                playerX = Math.max(50, Math.min(750 - 50, playerX));
+                playerY = Math.max(50, Math.min(550 - 50, playerY));
+                
+                // Update player position
+                updatePlayerPosition();
+            });
+            
+            // Add event listeners for buttons
+            startButton.addEventListener('click', function() {
+                menuScreen.style.display = 'none';
+                gameScreen.style.display = 'flex';
+                currentLevel = 1;
+                initLevel(currentLevel);
+            });
+            
+            levelSelectButton.addEventListener('click', function() {
+                menuScreen.style.display = 'none';
+                levelSelectScreen.style.display = 'flex';
+                initLevelSelection();
+            });
+            
+            backToMenuButton.addEventListener('click', function() {
+                levelSelectScreen.style.display = 'none';
+                menuScreen.style.display = 'flex';
+            });
+            
+            nextLevelButton.addEventListener('click', function() {
+                levelCompleteScreen.style.display = 'none';
+                
+                if (currentLevel < 10) {
+                    currentLevel++;
+                    gameScreen.style.display = 'flex';
+                    initLevel(currentLevel);
+                } else {
+                    // Game completed
+                    menuScreen.style.display = 'flex';
+                }
+            });
+            
+            levelMenuButton.addEventListener('click', function() {
+                levelCompleteScreen.style.display = 'none';
+                levelSelectScreen.style.display = 'flex';
+                initLevelSelection();
+            });
+            
+            retryButton.addEventListener('click', function() {
+                gameOverScreen.style.display = 'none';
+                gameScreen.style.display = 'flex';
+                initLevel(currentLevel);
+            });
+            
+            gameOverMenuButton.addEventListener('click', function() {
+                gameOverScreen.style.display = 'none';
+                menuScreen.style.display = 'flex';
+            });
+        });
+    </script>
+</body>
+</html>

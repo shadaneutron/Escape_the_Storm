@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <!-- Solar Flare Base -->
+  <circle cx="32" cy="32" r="20" fill="#ff6600">
+    <animate attributeName="opacity" values="0.7;1;0.7" dur="1s" repeatCount="indefinite" />
+  </circle>
+  
+  <!-- Solar Flare Rays -->
+  <g>
+    <path d="M32,5 Q40,20 32,32 Q24,20 32,5" fill="#ff9900">
+      <animate attributeName="d" values="M32,5 Q40,20 32,32 Q24,20 32,5;M32,5 Q45,20 32,32 Q19,20 32,5;M32,5 Q40,20 32,32 Q24,20 32,5" dur="3s" repeatCount="indefinite" />
+    </path>
+    <path d="M32,59 Q40,44 32,32 Q24,44 32,59" fill="#ff9900">
+      <animate attributeName="d" values="M32,59 Q40,44 32,32 Q24,44 32,59;M32,59 Q45,44 32,32 Q19,44 32,59;M32,59 Q40,44 32,32 Q24,44 32,59" dur="3s" repeatCount="indefinite" />
+    </path>
+    <path d="M5,32 Q20,40 32,32 Q20,24 5,32" fill="#ff9900">
+      <animate attributeName="d" values="M5,32 Q20,40 32,32 Q20,24 5,32;M5,32 Q20,45 32,32 Q20,19 5,32;M5,32 Q20,40 32,32 Q20,24 5,32" dur="3s" repeatCount="indefinite" />
+    </path>
+    <path d="M59,32 Q44,40 32,32 Q44,24 59,32" fill="#ff9900">
+      <animate attributeName="d" values="M59,32 Q44,40 32,32 Q44,24 59,32;M59,32 Q44,45 32,32 Q44,19 59,32;M59,32 Q44,40 32,32 Q44,24 59,32" dur="3s" repeatCount="indefinite" />
+    </path>
+  </g>
+  
+  <!-- Glow Effect -->
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#ffcc00" stroke-width="2" opacity="0.5">
+    <animate attributeName="r" values="25;30;25" dur="2s" repeatCount="indefinite" />
+    <animate attributeName="opacity" values="0.5;0.2;0.5" dur="2s" repeatCount="indefinite" />
+  </circle>
+</svg>

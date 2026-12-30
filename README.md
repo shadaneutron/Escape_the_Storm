@@ -2,6 +2,10 @@
 
 An educational web-based maze game teaching children and teenagers about space weather through interactive gameplay.
 
+## Live demo
+
+Play it here: https://shadaneutron.github.io/Escape_the_Storm/
+
 ## Game Overview
 
 "Escape the Storm" is an interactive maze game where players control an astronaut character navigating through 10 increasingly difficult levels while avoiding space weather hazards. The goal is to reach the spaceship at the end of each maze before time runs out.
@@ -45,9 +49,15 @@ This game teaches players about space weather phenomena including:
 ## Development
 
 To run the game locally:
-1. Clone this repository
-2. Open index.html in a web browser
+1. Clone this repository:
+
+   ```bash
+   git clone https://github.com/shadaneutron/Escape_the_Storm.git
+   cd Escape_the_Storm
+   ```
+
+2. Open `index.html` in a web browser, or serve the folder with `python -m http.server 8000`.
 
 ## Credits
 
-Developed as an educational game to teach children about space weather phenomena in an engaging and interactive way.
+Developed by [Shada Khaled](https://github.com/shadaneutron) as an educational game to teach children about space weather phenomena in an engaging and interactive way.
